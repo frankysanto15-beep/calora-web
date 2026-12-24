@@ -281,6 +281,10 @@ def frame(t):
     hw, hh = W / 2 / z, H / 2 / z
     cx, cy = min(max(cx, hw), W - hw), min(max(cy, hh), H - hh)
     im = img.convert("RGB").resize((W, H), Image.LANCZOS, box=((cx - hw) * S, (cy - hh) * S, (cx + hw) * S, (cy + hh) * S))
+    return finish(im, t0)
+
+def finish(im, t0):  # relámpagos, viñeta, carteles y subtítulos; también lo usa la versión de Blender
+    t = min(t0, END0)
     a = np.asarray(im, np.float32) * VIG * (1.05, 1.0, .93)
     for c in CRASH: a += 150 * max(0, 1 - (t - c) / .15) * (t >= c)     # relámpago
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
