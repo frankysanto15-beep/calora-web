@@ -4,3 +4,4 @@ de David_Holiday (https://sketchfab.com/David_Holiday), licencia CC BY 4.0
 (http://creativecommons.org/licenses/by/4.0/). Cambios: sin logos de marca, caras duplicadas eliminadas, materiales nuevos.
 La licencia permite uso comercial y exige mostrar este crédito al publicar.
 Tipografías: Cinzel y Cormorant Garamond (SIL OFL 1.1). Música: «Noche de paz» (1818, dominio público), sintetizada aquí.
+Animación del logo: HyperFrames (Apache 2.0) con GSAP 3 (https://gsap.com/standard-license).

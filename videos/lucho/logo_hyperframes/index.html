@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Logo Lucho</title>
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:Cinzel;src:url(Cinzel-Bold.ttf);font-weight:700}
+@font-face{font-family:Cormorant;src:url(CormorantGaramond-SemiBold.ttf);font-weight:600}
+html,body{margin:0;background:transparent}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#root>div{position:absolute}
+#velo{inset:0;background:radial-gradient(ellipse 85% 60% at 50% 46%,rgba(2,8,26,.86),rgba(2,8,26,.45) 65%,rgba(2,8,26,.15))}
+#banda{left:0;right:0;top:0;height:1060px;background:linear-gradient(rgba(2,8,26,.62),rgba(2,8,26,.6) 78%,transparent)}
+#logo{left:104px;top:380px;width:872px;height:940px;transform-origin:50% 0}
+#logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 34px rgba(0,0,0,.6))}
+#halo{position:absolute;inset:-150px;background:radial-gradient(circle,rgba(255,190,80,.6),rgba(40,130,255,.28) 45%,transparent 68%)}
+#mask{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(escudo.png) center/contain no-repeat;mask:url(escudo.png) center/contain no-repeat}
+#brillo{position:absolute;top:-20%;left:0;width:200px;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)}
+.p{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff6d8,#ffc04a 45%,transparent 72%)}
+#titulo{left:0;right:0;top:668px;text-align:center;font:700 104px/1.25 Cinzel;letter-spacing:3px;white-space:nowrap;filter:drop-shadow(0 0 20px rgba(255,170,60,.55)) drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+#titulo span{display:inline-block;background:linear-gradient(#fff4c8 18%,#f6cb68 48%,#c98a30 72%,#ffe39a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#titulo i{display:inline-block;width:30px}
+#raya{left:240px;width:600px;top:815px;height:3px;background:linear-gradient(90deg,transparent,#f0c86e,transparent)}
+#gracias{left:0;right:0;top:832px;text-align:center;font:600 62px/1.2 Cormorant;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+</style></head><body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="18" data-width="1080" data-height="1920">
+<div id="velo"></div><div id="banda"></div><div id="chispas"></div>
+<div id="logo"><div id="halo"></div><img id="escudo" src="escudo.png" alt="Lucho Detailing &amp; Car Wash"><div id="mask"><div id="brillo"></div></div></div>
+<div id="titulo"></div><div id="raya"></div><div id="gracias">Gracias por confiar en nosotros</div>
+</div>
+<script>
+let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+const tl=gsap.timeline({paused:true}),$=q=>document.querySelector(q);
+$("#titulo").innerHTML=[..."¡FELIZ NAVIDAD!"].map(c=>c==" "?"<i></i>":`<span>${c}</span>`).join("");
+// chispas doradas que salen del escudo
+const chispas=(t,cx,cy,n,r)=>{for(let k=0;k<n;k++){const e=document.createElement("div"),d=8+R()*22,a=R()*6.283,l=r*(.55+R()*.75);e.className="p";e.style.cssText=`width:${d}px;height:${d}px;left:${cx}px;top:${cy}px;opacity:0`;$("#chispas").append(e);
+ const t0=t+R()*.5;tl.fromTo(e,{x:0,y:0,opacity:0},{x:Math.cos(a)*l,y:Math.sin(a)*l+70,duration:1.9,ease:"power3.out"},t0).to(e,{opacity:1,duration:.25},t0+.1).to(e,{opacity:0,duration:1},t0+.9)}};
+const brillo=(t,d=1)=>tl.fromTo("#brillo",{x:-420,rotation:18},{x:1150,rotation:18,duration:d,ease:"power2.inOut",immediateRender:false},t);
+tl.set("#brillo",{x:-420,rotation:18},0);
+// 1. abre en grande
+tl.fromTo("#logo",{scale:.35,rotation:-9,opacity:0},{scale:1,rotation:0,opacity:1,duration:.95,ease:"back.out(1.7)"},.15);
+tl.fromTo("#halo",{opacity:0,scale:.5},{opacity:1,scale:1,duration:1,ease:"power2.out"},.3);
+chispas(.55,540,830,34,620);brillo(1.05);
+// 2. queda fijo arriba mientras cae la espuma
+tl.to("#velo",{opacity:0,duration:.9,ease:"power2.inOut"},2.35).to("#halo",{opacity:.3,duration:.9},2.35);
+tl.to("#logo",{scale:.3,y:-310,duration:1,ease:"power3.inOut"},2.35);
+brillo(5.6,.9);brillo(9.4,.9);
+// 3. cierra en grande sobre el saludo
+tl.fromTo("#banda",{opacity:0},{opacity:1,duration:1.1},12.3);
+tl.to("#logo",{scale:.57,y:-292,duration:1.1,ease:"back.out(1.5)"},12.4).to("#halo",{opacity:.95,duration:.9},12.5);
+chispas(12.7,540,370,30,520);brillo(13.3);brillo(15.7,1.1);
+tl.fromTo("#titulo span",{opacity:0,y:46,scale:.8},{opacity:1,y:0,scale:1,duration:.7,stagger:.045,ease:"power3.out"},13);
+tl.fromTo("#raya",{scaleX:0,opacity:0},{scaleX:1,opacity:1,duration:.8,ease:"power2.out"},13.7).fromTo("#gracias",{opacity:0,y:22},{opacity:1,y:0,duration:.8,ease:"power2.out"},13.9);
+tl.to("#logo",{scale:.59,duration:4.4,ease:"none"},13.6);
+window.__timelines=window.__timelines||{};window.__timelines["root"]=tl;
+</script></body></html>

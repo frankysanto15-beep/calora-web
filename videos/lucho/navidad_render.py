@@ -2,41 +2,32 @@
 Requiere: python3 -m venv v && v/bin/pip install bpy pillow
 Camioneta: camioneta.npz, derivada de un modelo CC BY 4.0 (exige dar crédito, ver CREDITOS.txt).
 Uso: python navidad_render.py cuadros DIR [parte total]   (retomable)
-     python navidad_render.py still TOMA SEG salida.png ... | python navidad_render.py montar DIR salida.mp4
+     python navidad_render.py still TOMA SEG salida.png ... | python navidad_render.py montar DIR DIR_LOGO salida.mp4
+     npx hyperframes render logo_hyperframes --format png-sequence --fps 24 -o DIR_LOGO   (logo y saludo)
 Metros; la camioneta mira hacia -Y.
 """
 import sys, os, math, subprocess, tempfile
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
-FPS, RES, SPP, W, H = 24, (720, 1280), 16, 1080, 1920
+FPS, RES, SPP, W, H = 24, (608, 1080), 16, 1080, 1920
 TOTAL, FADE = 18.0, .5
 SHOTS = [("abre", 0, 5.2), ("capo", 4.7, 9.2), ("lado", 8.7, 12.2), ("final", 11.7, TOTAL)]   # se solapan FADE s para el fundido
-TXT = 13.0
+TXT = 13.0                                                      # segundo del saludo (igual que en logo_hyperframes)
 JOBS = [(s, k) for s, a, b in SHOTS for k in range(int(a * FPS), int(b * FPS))]
 smooth = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
 
 # ================= montaje =================
 def cutlogo(h):
-    im = Image.open(f"{HERE}/logo.jpg").convert("RGB"); g = np.asarray(im).max(2) > 14; m = Image.fromarray((g * 255).astype(np.uint8)).convert("L")
+    im = Image.open(f"{HERE}/logo.jpg").convert("RGB").crop((225, 265, 835, 920)); g = np.asarray(im).max(2) > 14; m = Image.fromarray((g * 255).astype(np.uint8)).convert("L")
     m = m.filter(ImageFilter.MaxFilter(3)); ImageDraw.floodfill(m, (5, 5), 128)                      # solo el negro de afuera
     a = Image.fromarray(((np.asarray(m) != 128) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1)); im.putalpha(a)
     im = im.crop(a.point(lambda v: 255 * (v > 128)).getbbox()); return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-
-def text_layer(txt, font, size, fill, track=0):  # texto centrado en capa propia, con espaciado
-    f = ImageFont.truetype(f"{HERE}/../fonts/{font}", size); w = sum(f.getlength(c) + track for c in txt) - track; im = Image.new("L", (W, int(size * 1.6))); d = ImageDraw.Draw(im); x = (W - w) / 2
-    assert w < W - 80, "texto muy ancho"
-    for c in txt: d.text((x, size * .15), c, font=f, fill=255); x += f.getlength(c) + track
-    a = np.asarray(im, np.float32) / 255; y = np.linspace(0, 1, im.height)[:, None, None]
-    stops = np.array(fill, float); col = np.stack([np.interp(y[..., 0], np.linspace(.12, .85, len(stops)), stops[:, c]) for c in range(3)], -1); return a, np.broadcast_to(col, (*a.shape, 3))
 
 def grade(a):  # resplandor de las luces altas, contraste, viñeta
     s = Image.fromarray(np.clip(np.maximum(a - 175, 0) * 3.2, 0, 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR)
     for r, k in ((4, .26), (18, .22)): a = a + k * np.asarray(s.filter(ImageFilter.GaussianBlur(r)).resize((W, H), Image.BILINEAR), np.float32) * (1, .9, .72)
     yy, xx = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]; return a * (1 - .32 * np.clip(np.hypot(xx * .75, yy * .85) - .45, 0, 1) ** 1.4)[..., None]
-
-def over(a, layer, alpha, y):  # capa (alfa, color) sobre el cuadro
-    m, col = layer; h = m.shape[0]; k = (m * alpha)[..., None]; a[y:y + h] = a[y:y + h] * (1 - k) + col * k
 
 def sound(path):  # «Noche de paz» (1818, dominio público) en campanas suaves, colchón cálido, espuma y agua
     sr = 44100; n = int(TOTAL * sr); t = np.arange(n) / sr; out = np.zeros((n, 2)); rng = np.random.default_rng(7)
@@ -69,24 +60,13 @@ def post(k):
     ims = [np.asarray(Image.open(f"{DIR}/{s}_{k:04d}.png").convert("RGB").resize((W, H), Image.LANCZOS), np.float32) for s, _ in act]
     a = ims[0]
     if len(ims) > 1: a = a + (ims[1] - a) * float(smooth((t - act[1][1]) / FADE))
-    a = grade(a); u = float(smooth((t - TXT + .3) / 1.1))
-    if u > 0:
-        a[:] *= (1 - .5 * u * np.exp(-((np.arange(H) - 770) / 300.) ** 2))[:, None, None]              # oscurece detrás del texto
-        v = float(smooth((t - TXT) / .9)); y0 = 630; m, col = TITLE; sh = (np.arange(W)[None] + np.arange(m.shape[0])[:, None] * .5 - ((t - TXT - .7) / 1.3 * 1700 - 300)) / 70
-        shine = np.exp(-sh ** 2)[..., None]; over(a, (GLOW, np.broadcast_to(np.array([255., 178, 70]), (*GLOW.shape, 3))), .55 * v, y0 - 60); over(a, (m, col + (np.array([255., 252, 240]) - col) * shine), v, y0 + round(14 * (1 - v)))
-        over(a, RULE, float(smooth((t - TXT - .4) / .8)), 802); over(a, SUB, float(smooth((t - TXT - .6) / .9)), 826)
-        w = float(smooth((t - TXT - .9) / .9)); lw, lh = LOGO.size; x, y = (W - lw) // 2, H - lh - 110; L = np.asarray(LOGO, np.float32); k_ = L[..., 3:] / 255 * w; a[y:y + lh, x:x + lw] = a[y:y + lh, x:x + lw] * (1 - k_) + L[..., :3] * k_
+    o = np.asarray(Image.open(OV[k]).convert("RGBA"), np.float32); m = o[..., 3:] / 255; a = grade(a) * (1 - m) + o[..., :3] * m      # logo y saludo animados en HyperFrames
     a *= float(np.clip(t / .5, 0, 1) * np.clip((TOTAL - t) / .4, 0, 1)); return np.clip(a + np.random.default_rng(k).normal(0, 1.6, (H, W, 1)), 0, 255).astype(np.uint8).tobytes()
 
-def layers():
-    global TITLE, GLOW, SUB, RULE, LOGO
-    TITLE = text_layer("¡FELIZ NAVIDAD!", "Cinzel-Bold.ttf", 104, [(255, 244, 200), (246, 203, 104), (190, 128, 40), (255, 226, 150)], 4); m = TITLE[0]; g = np.zeros((m.shape[0] + 120, W), np.uint8); g[60:-60] = m * 255
-    GLOW = np.asarray(Image.fromarray(g).filter(ImageFilter.GaussianBlur(22)), np.float32) / 255
-    SUB = text_layer("Gracias por confiar en nosotros", "CormorantGaramond-SemiBold.ttf", 62, [(255, 255, 255), (238, 243, 255)], 1); x = np.abs(np.arange(W) - W / 2) / 300; r = np.zeros((3, W)); r[:] = np.clip(1 - x, 0, 1); RULE = (r, np.broadcast_to(np.array([240., 200, 110]), (3, W, 3))); LOGO = cutlogo(300)
-
 if __name__ == "__main__" and sys.argv[1] == "montar":
-    DIR, out = sys.argv[2:4]; miss = [j for j in JOBS if not os.path.exists(f"{DIR}/{j[0]}_{j[1]:04d}.png")]; assert not miss, f"faltan {len(miss)} cuadros"
-    layers(); wav = os.path.join(tempfile.mkdtemp(), "a.wav"); sound(wav)
+    DIR, ov, out = sys.argv[2:5]; miss = [j for j in JOBS if not os.path.exists(f"{DIR}/{j[0]}_{j[1]:04d}.png")]; assert not miss, f"faltan {len(miss)} cuadros"
+    OV = sorted(f"{ov}/{f}" for f in os.listdir(ov) if f.endswith(".png")); assert len(OV) >= int(TOTAL * FPS), "faltan cuadros del logo"
+    wav = os.path.join(tempfile.mkdtemp(), "a.wav"); sound(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     from multiprocessing import get_context

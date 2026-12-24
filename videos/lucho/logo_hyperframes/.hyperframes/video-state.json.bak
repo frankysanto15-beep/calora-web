@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "historyId": "5fa2804c-d33e-400c-b19d-8cb6f8ef2087",
+  "currentRevision": "2341cc47-6d06-41ac-9bfd-c7602c777f08",
+  "pendingChanges": false,
+  "files": {
+    "Cinzel-Bold.ttf": {
+      "hash": "6b984a25a0d7ba43fd8925d16a1858c62969578e87c6f55995525ab6522750ec",
+      "content": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/6b/6b984a25a0d7ba43fd8925d16a1858c62969578e87c6f55995525ab6522750ec"
+    },
+    "CormorantGaramond-SemiBold.ttf": {
+      "hash": "6e1eee62b7c9ff520373efd62aa3f1b2a9442e129013e1137c50e19ae3f8f773",
+      "content": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/6e/6e1eee62b7c9ff520373efd62aa3f1b2a9442e129013e1137c50e19ae3f8f773"
+    },
+    "escudo.png": {
+      "hash": "dd8181566e52ab943341e55c7d1aef5b6bcacbe9e17c190c523c9bd91b403a1f",
+      "content": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/dd/dd8181566e52ab943341e55c7d1aef5b6bcacbe9e17c190c523c9bd91b403a1f"
+    },
+    "gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "693f54c1d2ce75e32d10848d84594c87a41099f418bdedf68ed3e7539e44dfcf",
+      "content": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/69/693f54c1d2ce75e32d10848d84594c87a41099f418bdedf68ed3e7539e44dfcf"
+    }
+  },
+  "revisions": {
+    "2341cc47-6d06-41ac-9bfd-c7602c777f08": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798131685470,
+      "endedAt": 1798131685478,
+      "files": {
+        "escudo.png": {
+          "before": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/f5/f59679595712f9cbf135a3590dacb1611e2068188105f903a7eecea2f3b84c40",
+          "after": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/dd/dd8181566e52ab943341e55c7d1aef5b6bcacbe9e17c190c523c9bd91b403a1f"
+        },
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/87/870d610f362e70f48506d956ba891b2cf63d6d19e9ac3824bf3bddfddd28096a",
+          "after": "/root/.cache/hyperframes/history/5fa2804c-d33e-400c-b19d-8cb6f8ef2087/blobs/69/693f54c1d2ce75e32d10848d84594c87a41099f418bdedf68ed3e7539e44dfcf"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "cdf0c087-2155-47b4-a24c-a53fc34ec106",
+      "completedAt": 1798131738217,
+      "output": "/tmp/claude-0/-home-user-calora-web/f53e762e-6c40-50fe-8dd2-c0e2099484c4/scratchpad/ov",
+      "status": "completed",
+      "revision": "2341cc47-6d06-41ac-9bfd-c7602c777f08"
+    },
+    "retainedRevisions": [
+      "2341cc47-6d06-41ac-9bfd-c7602c777f08"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
