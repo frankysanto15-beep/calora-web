@@ -56,26 +56,35 @@ def align(chunks, lens):
     for j in range(m, 0, -1): first.append(back[j, i]); i = back[j, i]
     return first[::-1]  # índice del primer tramo de cada frase
 
-if __name__ == "__main__":
-    mp3 = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "termos_pixel_locucion.mp4")
+def timings(mp3):
+    """inicio y fin de cada frase de SCRIPT en la locución, y su duración total."""
     chunks, total = speech_chunks(mp3)
     first = align(chunks, [len(s) for s, *_ in SCRIPT])
     assert len(first) == len(SCRIPT) and first == sorted(set(first)), first
     t0 = [0.0] + [chunks[k][0] for k in first[1:]]
-    t1 = t0[1:] + [total + 0.6]
-    fc, ins = [], ["-i", VIDEO, "-i", mp3]
-    sfx_lbl = []
+    return t0, t0[1:] + [total + 0.6], total
+
+def sfx_mix(t0, t1, first_input):
+    """entradas de ffmpeg y filtros que suman los efectos a la voz (entrada 1); deja el resultado en [a]."""
+    ins, fc, lbl = [], [], []
     for j, ((s, v0, v1, fx, word), a, b) in enumerate(zip(SCRIPT, t0, t1)):
-        print(f"{a:6.2f}-{b:6.2f}  x{(b - a) / (v1 - v0):.2f}  {s}")
-        fc.append(f"[0:v]trim={v0}:{v1},setpts=(PTS-STARTPTS)*{(b - a) / (v1 - v0):.5f}[v{j}]")
         if fx:  # la palabra clave cae en proporción a su posición en la frase
             at = a + (b - a) * s.lower().index(word.lower()) / len(s)
             ins += ["-i", os.path.join(HERE, "sfx", fx + ".ogg")]
-            k = len(ins) // 2 - 1
-            fc.append(f"[{k}:a]volume=0.45,adelay={int(at * 1000)}:all=1[s{j}]"); sfx_lbl.append(f"[s{j}]")
+            fc.append(f"[{first_input + len(lbl)}:a]volume=0.45,adelay={int(at * 1000)}:all=1[s{j}]"); lbl.append(f"[s{j}]")
+    fc.append(f"[1:a]{''.join(lbl)}amix=inputs={1 + len(lbl)}:duration=first:normalize=0,apad=pad_dur=0.6[a]")
+    return ins, fc
+
+if __name__ == "__main__":
+    mp3 = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "termos_pixel_locucion.mp4")
+    t0, t1, total = timings(mp3)
+    fc = []
+    for j, ((s, v0, v1, *_), a, b) in enumerate(zip(SCRIPT, t0, t1)):
+        print(f"{a:6.2f}-{b:6.2f}  x{(b - a) / (v1 - v0):.2f}  {s}")
+        fc.append(f"[0:v]trim={v0}:{v1},setpts=(PTS-STARTPTS)*{(b - a) / (v1 - v0):.5f}[v{j}]")
     fc.append("".join(f"[v{j}]" for j in range(len(SCRIPT))) + f"concat=n={len(SCRIPT)}:v=1:a=0,fps=24[v]")
-    fc.append(f"[1:a]{''.join(sfx_lbl)}amix=inputs={1 + len(sfx_lbl)}:duration=first:normalize=0,apad=pad_dur=0.6[a]")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
+    sins, sfc = sfx_mix(t0, t1, 2)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", VIDEO, "-i", mp3, *sins, "-filter_complex", ";".join(fc + sfc), "-map", "[v]", "-map", "[a]",
                     "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", "-shortest", out], check=True)
     print("listo:", out)
